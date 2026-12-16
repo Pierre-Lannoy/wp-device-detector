@@ -96,7 +96,7 @@ jQuery( document ).ready(
 				id           = $( this ).attr( "id" ),
 				name         = $( this ).attr( "name" );
 				var template = '<div class="' + classes + '">';
-				template    += '<span class="podd-select-trigger">' + $( this ).attr( "placeholder" ) + '&nbsp;<img style="width:18px;vertical-align:top;" src="' + chevron + '" /></span>';
+				template    += '<span class="podd-select-trigger">' + $( this ).attr( "placeholder" ) + '&nbsp;<img style="width:18px;vertical-align:baseline;" src="' + chevron + '" /></span>';
 				template    += '<div class="podd-options">';
 				$( this ).find( "option" ).each(
 					function() {

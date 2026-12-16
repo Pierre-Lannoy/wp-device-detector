@@ -147,30 +147,34 @@ class Analytics {
 	/**
 	 * Initialize the class and set its properties.
 	 *
-	 * @param   string  $type    The type of analytics ().
-	 * @param   string  $id      The subfilter.
-	 * @param   string  $site    The site to analyze (all or ID).
-	 * @param   string  $start   The start date.
-	 * @param   string  $end     The end date.
-	 * @param   string  $id      The extended filter.
-	 * @param   boolean $reload  Is it a reload of an already displayed analytics.
+	 * @param   string  $type       The type of analytics ().
+	 * @param   string  $id         The subfilter.
+	 * @param   string  $site       The site to analyze (all or ID).
+	 * @param   string  $start      The start date.
+	 * @param   string  $end        The end date.
+	 * @param   string  $extended   The extended filter.
+	 * @param   boolean $reload     Is it a reload of an already displayed analytics.
 	 * @since    1.0.0
 	 */
 	public function __construct( $type, $id, $site, $start, $end, $extended, $reload ) {
+		global $wpdb;
 		$this->id       = $id;
 		$this->extended = $extended;
 		if ( Role::LOCAL_ADMIN === Role::admin_type() ) {
 			$site = get_current_blog_id();
 		}
+		if ( 'all' !== $site ) {
+			$site = (int) $site;
+		}
 		$this->site = $site;
 		if ( 'all' !== $site ) {
-			$this->filter[]   = "site='" . $site . "'";
-			$this->previous[] = "site='" . $site . "'";
+			$this->filter[]   = $wpdb->prepare( 'site = %d', $site );
+			$this->previous[] = $wpdb->prepare( 'site = %d', $site );
 		}
 		if ( $start === $end ) {
-			$this->filter[] = "timestamp='" . $start . "'";
+			$this->filter[] = $wpdb->prepare( 'timestamp = %s', $start );
 		} else {
-			$this->filter[] = "timestamp>='" . $start . "' and timestamp<='" . $end . "'";
+			$this->filter[] = $wpdb->prepare( 'timestamp >= %s AND timestamp <= %s', $start, $end );
 		}
 		$this->start = $start;
 		$this->end   = $end;
@@ -181,8 +185,8 @@ class Analytics {
 				$this->previous[] = "client='browser'";
 				break;
 			case 'browser':
-				$this->filter[]   = "client_id='" . $id . "'";
-				$this->previous[] = "client_id='" . $id . "'";
+				$this->filter[]   = $wpdb->prepare( 'client_id = %s', $id );
+				$this->previous[] = $wpdb->prepare( 'client_id = %s', $id );
 				break;
 			case 'bots':
 				$this->filter[]   = "class='bot'";
@@ -191,26 +195,26 @@ class Analytics {
 			case 'bot':
 				$this->filter[]   = "class='bot'";
 				$this->previous[] = "class='bot'";
-				$this->filter[]   = "name='" . $id . "'";
-				$this->previous[] = "name='" . $id . "'";
+				$this->filter[]   = $wpdb->prepare( 'name = %s', $id );
+				$this->previous[] = $wpdb->prepare( 'name = %s', $id );
 				break;
 			case 'oses':
 				$this->filter[]   = "os_id<>'-'";
 				$this->previous[] = "os_id<>'-'";
 				break;
 			case 'os':
-				$this->filter[]   = "os_id='" . $id . "'";
-				$this->previous[] = "os_id='" . $id . "'";
+				$this->filter[]   = $wpdb->prepare( 'os_id = %s', $id );
+				$this->previous[] = $wpdb->prepare( 'os_id = %s', $id );
 				break;
 			case 'devices':
 				$this->filter[]   = "brand_id<>'-'";
 				$this->previous[] = "brand_id<>'-'";
 				break;
 			case 'device':
-				$this->filter[]   = "brand_id='" . $id . "'";
-				$this->previous[] = "brand_id='" . $id . "'";
-				$this->filter[]   = "model='" . str_replace( '\'', '\\' . '\'', $extended ) . "'";
-				$this->previous[] = "model='" . str_replace( '\'', '\\' . '\'', $extended ) . "'";
+				$this->filter[]   = $wpdb->prepare( 'brand_id = %s', $id );
+				$this->previous[] = $wpdb->prepare( 'brand_id = %s', $id );
+				$this->filter[]   = $wpdb->prepare( 'model = %s', $extended );
+				$this->previous[] = $wpdb->prepare( 'model = %s', $extended );
 				break;
 			case 'libraries':
 				$this->filter[]   = "client='library'";
@@ -1411,8 +1415,8 @@ class Analytics {
 				break;
 			case 'browser':
 				$browsers = Browser::getAvailableBrowsers();
-				if ( array_key_exists( $this->id, $browsers ) ) {
-					$subtitle = $browsers[ $this->id ];
+				if ( array_key_exists( strtoupper( $this->id ), $browsers ) ) {
+					$subtitle = $browsers[ strtoupper( $this->id ) ];
 				} else {
 					$subtitle = __( 'Generic', 'device-detector' );
 				}
@@ -1423,8 +1427,8 @@ class Analytics {
 				$title    = $this->get_title_selector();
 				break;
 			case 'device':
-				if ( array_key_exists( $this->id, AbstractDeviceParser::$deviceBrands ) ) {
-					$subtitle = AbstractDeviceParser::$deviceBrands[ $this->id ] . ( '-' !== $this->extended ? ' ' . $this->extended : '' );
+				if ( array_key_exists( strtoupper( $this->id ), AbstractDeviceParser::$deviceBrands ) ) {
+					$subtitle = AbstractDeviceParser::$deviceBrands[ strtoupper( $this->id ) ] . ( '-' !== $this->extended ? ' ' . $this->extended : '' );
 				} else {
 					$subtitle = __( 'Generic', 'device-detector' );
 				}
@@ -1432,8 +1436,8 @@ class Analytics {
 				break;
 			case 'os':
 				$os = OperatingSystem::getAvailableOperatingSystems();
-				if ( array_key_exists( $this->id, $os ) ) {
-					$subtitle = $os[ $this->id ];
+				if ( array_key_exists( strtoupper( $this->id ), $os ) ) {
+					$subtitle = $os[ strtoupper( $this->id ) ];
 				} else {
 					$subtitle = __( 'Generic', 'device-detector' );
 				}
@@ -1443,7 +1447,7 @@ class Analytics {
 		$result  = '<div class="podd-box podd-box-full-line">';
 		$result .= $this->get_site_bar();
 		$result .= '<span class="podd-title">' . $title . '</span>';
-		$result .= '<span class="podd-subtitle">' . $subtitle . '</span>';
+		$result .= '<span class="podd-subtitle">' . esc_html( $subtitle ) . '</span>';
 		$result .= '<span class="podd-datepicker">' . $this->get_date_box() . '</span>';
 		$result .= '</div>';
 		return $result;

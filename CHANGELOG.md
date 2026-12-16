@@ -3,6 +3,14 @@ All notable changes to **Device Detector** are documented in this *changelog*.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and **Device Detector** adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.7.1] - 2026-12-16
+
+### Fixed
+- [SEC007] Reflected XSS vulnerability in the analytics viewer (thanks to [NomanProdhan](https://nomanprodhan.com)).
+- [SEC008] SQL Injection vulnerability (thanks to Animesh from [WPScan / Automattic](https://wpscan.com)).
+- Some misaligned texts in the analytics viewer.
+- Bots names may be incorrectly capitalized.
+
 ## [4.7.0] - 2026-11-24
 
 ### Added
